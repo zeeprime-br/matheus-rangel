@@ -1,12 +1,47 @@
 // Preencha somente com o número oficial confirmado, no formato 55 + DDD + número.
-const whatsappNumber = '';
-const whatsappMessage = 'Olá! Gostaria de agendar uma consulta médica domiciliar de R$ 600 com o Dr. Matheus. Meu familiar recebeu alta hospitalar e gostaria de verificar a disponibilidade para atendimento.';
+const whatsappNumber = '551152427832';
+const whatsappMessage = 'Olá! Gostaria de agendar uma consulta com o Dr. Matheus';
 const booking = document.querySelector('#booking');
 let bookingTrigger;
+let bookingPending = false;
+let cancelBookingAttempt;
+function invalidateBookingAttempt() {
+  cancelBookingAttempt?.();
+  cancelBookingAttempt = undefined;
+  bookingPending = false;
+}
+// Leaving cancels contact intent, even when the page is not cached.
+window.addEventListener('pagehide', invalidateBookingAttempt);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) invalidateBookingAttempt();
+});
 document.querySelectorAll('[data-book]').forEach(button => {
   button.addEventListener('click', () => {
+    if (bookingPending) return;
     if (/^55\d{10,11}$/.test(whatsappNumber)) {
-      window.location.assign('https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(whatsappMessage));
+      bookingPending = true;
+      const contactUrl = 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(whatsappMessage);
+      let settled = false;
+      let fallback;
+      cancelBookingAttempt = () => {
+        settled = true;
+        window.clearTimeout(fallback);
+      };
+      const openWhatsapp = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(fallback);
+        window.location.assign(contactUrl);
+      };
+      // Own timer remains effective even if the tag is blocked or never calls back.
+      fallback = window.setTimeout(openWhatsapp, 1200);
+      try {
+        if (window.location.hostname !== 'drmatheusdomiciliar.com.br' ||
+            typeof window.trackWhatsappConversion !== 'function' ||
+            !window.trackWhatsappConversion(openWhatsapp)) openWhatsapp();
+      } catch (_) {
+        openWhatsapp();
+      }
       return;
     }
     bookingTrigger = button;
