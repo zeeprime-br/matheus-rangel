@@ -1,0 +1,2 @@
+User-agent: *
+Sitemap: https://drmatheusdomiciliar.com.br/sitemap.xml
