@@ -45,13 +45,15 @@ document.querySelectorAll('[data-book]').forEach(button => {
       return;
     }
     bookingTrigger = button;
-    booking.showModal();
+    booking?.showModal();
   });
 });
-booking.addEventListener('close', () => bookingTrigger?.focus());
-booking.addEventListener('click', event => {
-  if (event.target === booking) {
-    const rect = booking.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) booking.close();
-  }
-});
+if (booking) {
+  booking.addEventListener('close', () => bookingTrigger?.focus());
+  booking.addEventListener('click', event => {
+    if (event.target === booking) {
+      const rect = booking.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) booking.close();
+    }
+  });
+}
